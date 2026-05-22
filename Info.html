@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT-Academy Somaliland | Professional Platform</title>
+    
+    <script>
+        window.onload = function() {
+            window.totalStudents = parseInt(localStorage.getItem('it_total_students')) || 0;
+            window.totalRevenue = parseFloat(localStorage.getItem('it_total_revenue')) || 0.00;
+            window.salesHistory = JSON.parse(localStorage.getItem('it_sales_history')) || [];
+
+            updateDashboardUI();
+            renderSalesTable();
+
+            window.openSection = function(sectionId, btn) {
+                const sections = document.querySelectorAll('.page-section');
+                sections.forEach(sec => sec.style.display = 'none');
+                
+                const buttons = document.querySelectorAll('.nav-btn');
+                buttons.forEach(b => b.classList.remove('active'));
+                
+                const target = document.getElementById(sectionId);
+                if (target) {
+                    target.style.display = 'block';
+                }
+                btn.classList.add('active');
+            }
+
+            window.buyCourse = function(courseName, coursePrice) {
+                let phone = prompt(`Si aad u iibsato koorsada [${courseName}], fadlan ku soo dir \$${coursePrice} lambarka: 0633974208.\n\nQor lambarkaaga talefanka ee aad lacagta ka soo dirtay:`);
+                
+                if (phone && phone.trim() !== "") {
+                    window.totalStudents += 1;
+                    window.totalRevenue += coursePrice;
+                    
+                    let newSale = {
+                        phone: phone.trim(),
+                        course: courseName,
+                        price: coursePrice.toFixed(2)
+                    };
+                    
+                    window.salesHistory.unshift(newSale);
+                    
+                    localStorage.setItem('it_total_students', window.totalStudents);
+                    localStorage.setItem('it_total_revenue', window.totalRevenue);
+                    localStorage.setItem('it_sales_history', JSON.stringify(window.salesHistory));
+                    
+                    updateDashboardUI();
+                    renderSalesTable();
+                    
+                    alert("Dalabkaaga waa la gudbiyey sxb! Fadlan hadda guji badhanka cagaaran ee WhatsApp-ka.");
+                }
+            }
+
+            function updateDashboardUI() {
+                const studentBox = document.getElementById('admin-students');
+                const revenueBox = document.getElementById('admin-revenue');
+                if (studentBox) studentBox.innerText = window.totalStudents;
+                if (revenueBox) revenueBox.innerText = `$${window.totalRevenue.toFixed(2)}`;
+            }
+
+            function renderSalesTable() {
+                const tbody = document.querySelector('#salesTable tbody');
+                if (!tbody) return;
+                tbody.innerHTML = ""; 
+                
+                window.salesHistory.forEach(sale => {
+                    let row = tbody.insertRow();
+                    row.insertCell(0).innerText = sale.phone;
+                    row.insertCell(1).innerText = sale.course;
+                    row.insertCell(2).innerText = `$${sale.price}`;
+                });
+            }
+
+            window.resetSystemData = function() {
+                if(confirm("Ma hubtaa inaad rabto inaad tirtirto dhammaan xogta Dashboard-ka?")) {
+                    localStorage.clear();
+                    window.totalStudents = 0;
+                    window.totalRevenue = 0;
+                    window.salesHistory = [];
+                    updateDashboardUI();
+                    renderSalesTable();
+                    alert("Xogtii waa la nadiifiyey!");
+                }
+            }
+        };
+    </script>
+
+    <style>
+        :root {
+            --primary: #0f172a;     
+            --accent: #2563eb;      
+            --success: #10b981;     
+            --whatsapp: #22c55e;    
+            --light: #f8fafc;       
+            --dark: #1e293b;
+            --white: #ffffff;
+            --radius: 16px;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: var(--light);
+            color: var(--dark);
+            direction: rtl;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            color: var(--white);
+            padding: 2rem 1rem;
+            text-align: center;
+            border-bottom: 5px solid var(--accent);
+        }
+
+        header h1 { margin: 0; font-size: 2rem; font-weight: 800; }
+        header p { margin: 0.5rem 0 0; font-size: 1.1rem; opacity: 0.85; font-weight: 500; color: #3b82f6; }
+
+        .navbar {
+            display: flex;
+            background: var(--white);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            padding: 0.8rem 0.2rem;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #64748b;
+            cursor: pointer;
+            flex: 1;
+            text-align: center;
+            border-bottom: 3.5px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn span { display: block; font-size: 1.3rem; margin-bottom: 4px; }
+        .nav-btn.active { color: var(--accent); border-bottom: 3.5px solid var(--accent); background-color: #f1f5f9; }
+        .container { max-width: 1000px; margin: 1.5rem auto; padding: 0 1rem 6rem 1rem; }
+        .page-section { display: none; animation: slideUp 0.4s ease; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .course-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.5rem; }
+        .card {
+            background: var(--white); padding: 1.5rem; border-radius: var(--radius);
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.04); border: 1px solid #e2e8f0;
+            display: flex; flex-direction: column; justify-content: space-between; transition: all 0.3s ease;
+        }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(15, 23, 42, 0.08); }
+        .card h3 { color: var(--primary); margin-top: 0; font-size: 1.25rem; font-weight: 700; }
+        .card p { color: #475569; font-size: 0.95rem; margin-bottom: 1.2rem; line-height: 1.6; }
+        
+        .price-tag { font-size: 1.6rem; font-weight: 800; color: var(--accent); margin-bottom: 1rem; text-align: center; }
+        button.action-btn {
+            background: linear-gradient(135deg, var(--accent), #1d4ed8); color: var(--white);
+            border: none; padding: 0.9rem; font-size: 1rem; font-weight: 700; border-radius: 10px; cursor: pointer; width: 100%;
+        }
+
+        .whatsapp-link {
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+            background-color: var(--whatsapp); color: var(--white); text-align: center;
+            padding: 0.85rem; font-size: 0.95rem; font-weight: 700; border-radius: 10px; text-decoration: none; margin-top: 0.6rem;
+        }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+        .stat-card { background: var(--white); padding: 1.2rem 1rem; border-radius: var(--radius); text-align: center; border: 1px solid #e2e8f0; }
+        .stat-card h3 { margin: 0; color: #64748b; font-size: 0.85rem; font-weight: 600; }
+        .stat-card p { margin: 0.4rem 0 0; font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+        .stat-card.revenue p { color: var(--success); }
+
+        .table-container { width: 100%; overflow-x: auto; border-radius: 12px; border: 1px solid #e2e8f0; }
+        table { width: 100%; border-collapse: collapse; background: var(--white); }
+        th, td { padding: 0.8rem; text-align: right; border-bottom: 1px solid #e2e8f0; font-size: 0.85rem; }
+        th { background-color: #f1f5f9; color: var(--primary); font-weight: 700; }
+
+        .btn-danger { background-color: #ef4444; color: white; border: none; padding: 0.6rem 1.2rem; font-size: 0.85rem; font-weight: 700; border-radius: 6px; cursor: pointer; margin-top: 1rem; }
+        footer { background-color: var(--primary); color: var(--white); text-align: center; padding: 1rem; font-size: 0.85rem; margin-top: 4rem; }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>IT-Academy Somaliland</h1>
+        <p>Lambarka Rasmiga ah ee Zaad: 0633974208</p>
+    </header>
+
+    <div class="navbar">
+        <button class="nav-btn active" onclick="openSection('courses-sec', this)">
+            <span>💻</span>Koorsooyinka
+        </button>
+        <button class="nav-btn" onclick="openSection('about-sec', this)">
+            <span>🚀</span>Nidaamka
+        </button>
+        <button class="nav-btn" onclick="openSection('admin-sec', this)">
+            <span>📊</span>Dashboard-ka
+        </button>
+    </div>
+
+    <div class="container">
+
+        <!-- SECTION 1: Koorsooyinka -->
+        <div id="courses-sec" class="page-section" style="display: block;">
+            <h2 style="color: var(--primary); margin-bottom: 1.5rem; font-size: 1.3rem; font-weight: 800;">Koorsooyinka IT-ga ee Diyaarsan</h2>
+            
+            <div class="course-grid">
+                <!-- 1. Python Course -->
+                <div class="card">
+                    <div>
+                        <h3>1. Barashada Python (Data Science & AI)</h3>
+                        <p>Ku baro luuqadda Python bilow ilaa heer sare. Koorso dhammaystiran oo ku saabsan Data Analysis, Automation, iyo aasaaska Artificial Intelligence.</p>
+                    </div>
+                    <div>
+                        <div class="price-tag">$25.00</div>
+                        <button class="action-btn" onclick="buyCourse('Python Masterclass', 25.00)">Iibso Koorsada</button>
+                        <a href="https://wa.me." target="_blank" class="whatsapp-link">
+                            Astaanta 💬 Kusoo dir rasiidhka WhatsApp
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 2. C++ Course -->
+                <div class="card">
+                    <div>
+                        <h3>2. C++ Programming for Engineers</h3>
+                        <p>Baro luuqadda C++ iyo aasaaska Object-Oriented Programming (OOP), xallinta dhibaatooyinka adag, iyo dhismaha algorithms-ka awoodda badan.</p>
+                    </div>
+                    <div>
+                        <div class="price-tag">$30.00</div>
+                        <button class="action-btn" onclick="buyCourse('C++ for Engineers', 30.00)">Iibso Koorsada</button>
+                        <a href="https://wa.me." target="_blank" class="whatsapp-link">
+                            Astaanta 💬 Kusoo dir rasiidhka WhatsApp
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 3. PHP Course -->
+                <div class="card">
+                    <div>
+                        <h3>3. Backend Web Dev with PHP & MySQL</h3>
+                        <p>Baro dhismaha nidaamyada maamulka webka (Backend), isku xidhka xog-kaydiyaha MySQL, iyo samaynta barnaamijyo ammaan ah oo dynamic ah.</p>
+                    </div>
+                    <div>
+                        <div class="price-tag">$20.00</div>
+                        <button class="action-btn" onclick="buyCourse('PHP Backend Dev', 20.00)">Iibso Koorsada</button>
+                        <a href="https://wa.me." target="_blank" class="whatsapp-link">
+                            Astaanta 💬 Kusoo dir rasiidhka WhatsApp
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 4. Cybersecurity Course -->
+                <div class="card">
+                    <div>
+                        <h3>4. Cybersecurity Fundamentals</h3>
+                        <p>Baro fanka sugidda amniga xogta shabakadaha (Network Security) iyo habka looga hortago weerarada casriga ah ee Cyber attacks.</p>
+                    </div>
+                    <div>
+                        <div class="price-tag">$25.00</div>
+                        <button class="action-btn" onclick="buyCourse('Cybersecurity Basics', 25.00)">Iibso Koorsada</button>
+                        <a href="https://wa.me." target="_blank" class="whatsapp-link">
+                            Astaanta 💬 Kusoo dir rasiidhka WhatsApp
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 2: Ku Saabsan -->
+        <div id="about-sec" class="page-section">
+            <div class="card">
+                <h2 style="margin-top:0; color: var(--primary); font-size: 1.3rem; font-weight: 800;">Nidaamka Waxbarashada Madada</h2>
+                <p>Kani waa barnaamij dhameystiran oo loo dhisay si waafaqsan nidaamyada caalamiga ah ee E-Learning. Habkan wuxuu ardayda Soomaaliyeed u suurtagelinayaa inay si hufan u bartaan cilmiga tignoolajiyada.</p>
+                <p>Wixii caawimo dheeri ah nagala soo xiriir lambarka: <strong>0633974208</strong></p>
+            </div>
+        </div>
+
+        <!-- SECTION 3: Dashboard-ka -->
+        <div id="admin-sec" class="page-section">
+            <h2 style="color: var(--primary); margin-bottom: 1.5rem; font-size: 1.3rem; font-weight: 800;">Dashboard-ka Maamulka</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Wadarta Ardayda</h3>
+                    <p id="admin-students">0</p>
+                </div>
+                <div class="stat-card revenue">
+                    <h3>Dakhliga Kusoo Biiray</h3>
+                    <p id="admin-revenue">$0.00</p>
+                </div>
+            </div>
+
+            <div class="card" style="padding: 1rem;">
+                <h3 style="margin-top:0; color: var(--primary); font-size: 1.1rem; font-weight: 700;">Diiwaanka Iibka Ee Tooska Ah</h3>
+                <div class="table-container">
+                    <table id="salesTable">
+                        <thead>
+                            <tr>
+                                <th>Tel Ardayga</th>
+                                <th>Koorsada</th>
+                                <th>Lacagta</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+                <button class="btn-danger" onclick="resetSystemData()">Clear Database (Nadiifi System-ka)</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 IT-Academy Somaliland | Professional Platform</p>
+    </footer>
+
+</body>
+</html>
